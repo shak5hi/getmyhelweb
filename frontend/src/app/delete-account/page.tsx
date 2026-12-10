@@ -21,9 +21,14 @@ export default function DeleteAccount() {
         <ol className="mt-4 list-decimal space-y-3 pl-6 marker:font-semibold marker:text-purple">
           <li>Open {legal.app} and sign in.</li>
           <li>
-            Go to <strong className="text-ink">Account</strong> and tap <strong className="text-ink">Delete my account</strong>.
+            If you have an active plan, cancel it first: on Home tap <strong className="text-ink">Manage plan</strong>, then{" "}
+            <strong className="text-ink">Cancel plan</strong>. An account with a live plan can&apos;t be deleted.
           </li>
-          <li>Type DELETE to confirm. Your account is deleted straight away.</li>
+          <li>
+            Tap the <strong className="text-ink">Account</strong> tab, scroll to the bottom and tap{" "}
+            <strong className="text-ink">Delete my account</strong>.
+          </li>
+          <li>Type DELETE to confirm. Your account is deleted straight away and you are signed out.</li>
         </ol>
       </section>
 
@@ -34,7 +39,7 @@ export default function DeleteAccount() {
           <a href={`mailto:${legal.email}?subject=Delete%20my%20account`} className={link}>
             {legal.email}
           </a>{" "}
-          from any address with the subject “Delete my account” and the mobile number you sign in with. We will confirm the
+          with the subject “Delete my account” and the mobile number you sign in with. We will confirm the
           request with that number and delete the account within 15 days.
         </p>
       </section>
@@ -42,16 +47,19 @@ export default function DeleteAccount() {
       <section className="mt-12">
         <h2 className="display-md text-ink">What is deleted</h2>
         <p className="mt-4">
-          Your name, mobile number, flat details, photos, ratings, requests, tickets, community posts and notification
-          settings are deleted.
+          Your name, mobile number, email and flat details; your link to your society; your profile photo; your
+          notifications and notification settings; and your help&apos;s attendance records. Your assignments to service
+          providers end, and the account can no longer be signed in to.
         </p>
       </section>
 
       <section className="mt-12">
-        <h2 className="display-md text-ink">What is kept</h2>
+        <h2 className="display-md text-ink">What is kept, without your name or number</h2>
         <p className="mt-4">
-          Visitor entry logs stay with your society as its security records. Invoices and payment records are kept for as
-          long as tax law requires. See the{" "}
+          Community posts and replies (they stay in the discussion, shown without your name); support tickets with their
+          comments and attachments; ratings and feedback you gave a provider; bookings and plan requests; invoices and
+          payment records, which tax law requires us to keep; and visitor entry logs, which stay with your society as its
+          security records. See the{" "}
           <Link href="/privacy" className={link}>
             Privacy Policy
           </Link>{" "}
