@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CONTACT } from "@/lib/site";
 import Wordmark from "@/components/site/Wordmark";
 import SocietyEnquiryLink from "@/components/ui/SocietyEnquiryLink";
+import { LEGAL_LINKS } from "@/components/legal/LegalPage";
 
 const EXPLORE = [
   { href: "/#how-it-works", label: "How it works" },
@@ -79,6 +80,17 @@ export default function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-3 text-[0.95rem] text-paper/65 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} GetMyHelp.in. All rights reserved.</p>
+          <nav aria-label="Legal">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {LEGAL_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="transition-colors hover:text-white">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <p>Made for the people who keep our homes running.</p>
         </div>
       </div>

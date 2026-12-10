@@ -2,6 +2,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
+  // The app and Play Console link to the legal pages' .html addresses. Rewrites
+  // (not redirects) serve the pages there with a 200, which Play requires.
+  async rewrites() {
+    return ["terms", "privacy", "delete-account"].map((page) => ({
+      source: `/${page}.html`,
+      destination: `/${page}`,
+    }));
+  },
   async headers() {
     return [
       {
