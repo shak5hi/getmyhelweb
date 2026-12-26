@@ -4,8 +4,8 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://getmyhelp.in").replace(/\/$/, "");
 
 export const CONTACT = {
-  phoneDisplay: "+91 9818595170",
-  phoneHref: "tel:+919818595170",
+  phoneDisplay: "+91 9625498644",
+  phoneHref: "tel:+919625498644",
   email: "support@getmyhelp.in",
   emailHref: "mailto:support@getmyhelp.in",
   location: "Ghaziabad, India",
