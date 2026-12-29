@@ -82,7 +82,7 @@ export async function sendToSupport({
 // At most `limit` submissions per IP per minute, counted per form
 export function rateLimiter(limit = 5) {
   const hits = new LRUCache<string, number>({ max: 1000, ttl: 1000 * 60 });
-  return (req: Request) => {
+  return (req: Pick<Request, "headers">) => {
     const ip = req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for") || "unknown";
     const n = hits.get(ip) || 0;
     if (n >= limit) return false;

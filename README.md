@@ -61,6 +61,7 @@ Set these in `frontend/.env.local`. The file is not committed to git; `.env.exam
 | `SMTP_PASS` | Yes | That mailbox's password |
 | `SMTP_FROM` | Yes | Sender, e.g. `"GetMyHelp System" <support@getmyhelp.in>`. It must be an address the SMTP login may send as |
 | `NEXT_PUBLIC_SITE_URL` | Yes | The live address, `https://getmyhelp.in`. Used for canonical links, the sitemap and share previews |
+| `INSIGHTS_PASSWORD` | For flat check | Team password for `/team/insights` |
 | `SUPPORT_EMAIL` | No | Where form emails are sent. Defaults to `support@getmyhelp.in` |
 | `GOOGLE_SITE_VERIFICATION` | No | Verification code from Google Search Console |
 | `BING_SITE_VERIFICATION` | No | Verification code from Bing Webmaster Tools |
@@ -147,6 +148,18 @@ Both forms post to API routes, which email **support@getmyhelp.in** using the sh
 - **Replying.** The emails set Reply-To to the visitor's email address when they gave one.
 
 To open the enquiry form from new code, render `<SocietyEnquiryLink>` or call `openEnquiry()` from `components/EnquiryDialog.tsx`.
+
+## Flat check
+
+`/team/insights` is the team's tool for confirming the helper survey (the MAID DATA COLLECTION Google Form) with residents: choose a society and tower, enter the flat number, then confirm what the helper said or correct it. It is password protected, kept out of search engines and not linked from the site. It shows personal details, so share the password only with people doing visits.
+
+**Adding data.** In the form, open **Responses**, choose **Download responses (.csv)** (unzip it), and upload the file on the page. Upload the whole, latest file each time: a home already there (same society, tower, flat and helper) is updated, not added again, and checks are kept. A checked home whose answers changed is flagged to check again.
+
+**Checking.** Correct anything that is wrong and press **Done**, which locks the home until **Edit again**.
+
+**Results.** **Download CSV** gives every home, done or pending, with the final answers and a list of what was corrected.
+
+Uploads and checks are stored in `frontend/data/` on the server, which is git-ignored. Back it up: it is the only copy of the checks. Locally, before any upload, the page shows made-up sample data.
 
 ## SEO
 

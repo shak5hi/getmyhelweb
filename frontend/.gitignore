@@ -48,3 +48,6 @@ logs/
 # waitlist submissions written by /api/waitlist (may contain personal data)
 waitlist_data.csv
 enquiry_data.csv
+
+# flat-check uploads and checks (personal data)
+/data/
