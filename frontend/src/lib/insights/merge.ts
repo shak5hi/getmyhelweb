@@ -1,4 +1,4 @@
-import { splitAddress } from "./address";
+import { NO_FLAT, splitAddress } from "./address";
 import { parseCsv } from "./csv";
 import type { Field, Summary, Visit } from "./types";
 
@@ -60,7 +60,9 @@ export function readHomes(text: string, defaultSociety: string): { entries: Entr
 function homeKey(house: Field[]) {
   const flat = find(house, FLAT);
   const { tower, flat: number } = splitAddress(flat, find(house, SOCIETY));
-  return [find(house, SOCIETY), tower, number || find(house, RESIDENT)].map(plain).join("|");
+  // Without a flat number, the resident is what tells two homes in a tower apart
+  const unit = number === NO_FLAT ? find(house, RESIDENT) || flat : number || find(house, RESIDENT);
+  return [find(house, SOCIETY), tower, unit].map(plain).join("|");
 }
 
 const phone = (helper: Field[]) => find(helper, PHONE).replace(/\D/g, "").slice(-10);

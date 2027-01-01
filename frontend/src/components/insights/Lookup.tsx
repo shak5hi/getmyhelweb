@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { submitCheck } from "@/app/team/insights/actions";
 import { Answer, inputStyle } from "@/components/insights/Answer";
 import { HelperPhoto } from "@/components/insights/HelperPhoto";
@@ -164,6 +164,15 @@ function Home({ visit, onSaved }: { visit: Visit; onSaved: (visit: Visit) => voi
   const [saving, setSaving] = useState(false);
   const router = useRouter();
   const [error, setError] = useState("");
+  // After saving, bring the confirmation into view: "Done" was pressed far below it
+  const banner = useRef<HTMLDivElement>(null);
+  const justSaved = useRef(false);
+  useEffect(() => {
+    if (editing || !justSaved.current) return;
+    justSaved.current = false;
+    banner.current?.scrollIntoView({ block: "center" });
+    banner.current?.focus({ preventScroll: true });
+  }, [editing]);
 
   const changed = fields.filter((f) => values[f.key] !== f.value);
 
@@ -174,6 +183,7 @@ function Home({ visit, onSaved }: { visit: Visit; onSaved: (visit: Visit) => voi
     try {
       const reply = await submitCheck({ id: visit.id, status, edits });
       if (reply.ok) {
+        justSaved.current = true;
         setEditing(false);
         router.refresh(); // the "homes done" count below the lookup
         onSaved({ ...visit, changed: false, saved: { status, edits, checkedAt: "just now" } });
@@ -196,6 +206,45 @@ function Home({ visit, onSaved }: { visit: Visit; onSaved: (visit: Visit) => voi
     );
   };
 
+  // A finished home reads as a summary, not as a greyed-out form
+  const answer = (f: (typeof fields)[number]) => {
+    if (f.label.startsWith("Helper's photo")) return null;
+    const value = values[f.key];
+    const many = choiceFor(f.label)?.many;
+    return (
+      <div key={f.key} className={many ? "sm:col-span-2" : ""}>
+        <dt className="text-[0.95rem] text-ink-muted">{f.label}</dt>
+        <dd className="mt-1 font-semibold break-words">
+          {!value ? (
+            <span className="font-normal text-ink-muted">Not answered</span>
+          ) : many ? (
+            <span className="flex flex-wrap gap-2">
+              {value.split(", ").map((item) => (
+                <span key={item} className="rounded-full bg-lilac px-3 py-1 text-purple-deep">
+                  {item}
+                </span>
+              ))}
+            </span>
+          ) : (
+            value
+          )}
+          {value !== f.value && (
+            <span className="mt-1 block text-sm font-normal text-marigold-ink">Corrected. Helper said: {f.value || "(blank)"}</span>
+          )}
+        </dd>
+      </div>
+    );
+  };
+
+  const house = fields.filter((f) => f.key.startsWith("house:"));
+  const helper = fields.filter((f) => f.key.startsWith("helper:"));
+  const gone = visit.saved?.status === "Does not work here";
+  const banners = {
+    Correct: "Everything the helper said is correct.",
+    Corrected: `Saved with ${changed.length === 1 ? "1 correction" : `${changed.length} corrections`}.`,
+    "Does not work here": "Marked as: this helper doesn’t work here.",
+  };
+
   return (
     <article className="mt-2 rounded-3xl bg-paper-raised p-5 sm:p-7">
       <h2 className="display-md">{get(visit.helper, "Helper's name") || "Helper"}</h2>
@@ -210,26 +259,44 @@ function Home({ visit, onSaved }: { visit: Visit; onSaved: (visit: Visit) => voi
           The survey changed after this was checked. Please check it again.
         </p>
       )}
-      {visit.saved && !visit.changed && (
-        <p className="mt-2 inline-block rounded-full bg-sage px-4 py-1 font-semibold text-sage-ink">
-          ✓ Done: {visit.saved.status} · {visit.saved.checkedAt}
-        </p>
+      {!editing && visit.saved ? (
+        <>
+          <div
+            ref={banner}
+            tabIndex={-1}
+            role="status"
+            className={`mt-5 flex items-center gap-4 rounded-2xl px-5 py-4 ${gone ? "bg-marigold-soft text-marigold-ink" : "bg-sage text-sage-ink"}`}
+          >
+            <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-paper-raised text-2xl font-bold">
+              ✓
+            </span>
+            <div>
+              <p className="text-lg font-bold">Done and saved</p>
+              <p>{banners[visit.saved.status]}</p>
+              <p className="text-sm">Checked {visit.saved.checkedAt}</p>
+            </div>
+          </div>
+
+          <dl className="mt-6 grid gap-5 sm:grid-cols-2">{house.map(answer)}</dl>
+
+          <details className="mt-6">
+            <summary className="cursor-pointer font-bold text-purple">Helper’s own details (private)</summary>
+            <dl className="mt-4 grid gap-5 sm:grid-cols-2">{helper.map(answer)}</dl>
+          </details>
+        </>
+      ) : (
+        <>
+          <p className="mt-2 text-ink-muted">Correct anything that’s wrong, then press Done.</p>
+
+          <fieldset className="mt-5 grid gap-4 sm:grid-cols-2">{house.map(row)}</fieldset>
+
+          {/* Closed by default, so a resident looking at the screen doesn't see the helper's private details */}
+          <details className="mt-6">
+            <summary className="cursor-pointer font-bold text-purple">Helper’s own details (private)</summary>
+            <fieldset className="mt-4 grid gap-4 sm:grid-cols-2">{helper.map(row)}</fieldset>
+          </details>
+        </>
       )}
-      <p className="mt-2 text-ink-muted">
-        {editing ? "Correct anything that’s wrong, then press Done." : "This home is finished. Press Edit again to change it."}
-      </p>
-
-      <fieldset disabled={!editing} className="mt-5 grid gap-4 disabled:opacity-70 sm:grid-cols-2">
-        {fields.filter((f) => f.key.startsWith("house:")).map(row)}
-      </fieldset>
-
-      {/* Closed by default, so a resident looking at the screen doesn't see the helper's private details */}
-      <details className="mt-6">
-        <summary className="cursor-pointer font-bold text-purple">Helper’s own details (private)</summary>
-        <fieldset disabled={!editing} className="mt-4 grid gap-4 disabled:opacity-70 sm:grid-cols-2">
-          {fields.filter((f) => f.key.startsWith("helper:")).map(row)}
-        </fieldset>
-      </details>
 
       {error && (
         <p role="alert" className="mt-4 text-marigold-ink">
